@@ -127,11 +127,12 @@ class AnswerFormRequest extends FormRequest
             $this->requestRules[$propertyId] = $rules;
         }
 
-        // Validate Captcha
+        // Validate Captcha (only when the provider is configured: without keys the
+        // client never renders the widget, so requiring a token would block every submission)
         if ($this->form->use_captcha) {
-            if ($this->form->captcha_provider === 'recaptcha') {
+            if ($this->form->captcha_provider === 'recaptcha' && self::captchaProviderConfigured('re_captcha')) {
                 $this->requestRules['g-recaptcha-response'] = [new ValidReCaptcha()];
-            } elseif ($this->form->captcha_provider === 'hcaptcha') {
+            } elseif ($this->form->captcha_provider === 'hcaptcha' && self::captchaProviderConfigured('h_captcha')) {
                 $this->requestRules['h-captcha-response'] = [new ValidHCaptcha()];
             }
         }
@@ -311,5 +312,15 @@ class AnswerFormRequest extends FormRequest
         });
 
         $this->merge($mergeData);
+    }
+
+    /**
+     * A captcha provider is usable only when both its site key (rendered by the
+     * client) and its secret key (used to verify the token) are configured.
+     */
+    private static function captchaProviderConfigured(string $service): bool
+    {
+        return !empty(config("services.{$service}.site_key"))
+            && !empty(config("services.{$service}.secret_key"));
     }
 }
