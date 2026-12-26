@@ -14,7 +14,7 @@ use OpenAI\Exceptions\ErrorException;
  */
 class GptCompleter
 {
-    public const AI_MODEL = 'gpt-4o';
+    public const AI_MODEL = 'gpt-6-luna';
 
     protected Client $openAi;
 
@@ -155,9 +155,8 @@ class GptCompleter
      * Whether a model belongs to the reasoning family, which constrains the
      * chat completions payload.
      *
-     * Covers the o-series (o1, o3, o4…) and GPT-5 onwards. Older families —
-     * gpt-4.1 and friends, still used elsewhere in the app — keep the classic
-     * `max_tokens` plus a custom temperature.
+     * Covers the o-series (o1, o3, o4…) and GPT-5 onwards. Older families
+     * keep the classic `max_tokens` plus a custom temperature.
      */
     public static function isReasoningModel(string $model): bool
     {
